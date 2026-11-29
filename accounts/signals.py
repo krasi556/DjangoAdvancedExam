@@ -1,9 +1,7 @@
-from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.mail import send_mail
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-
+from .tasks import send_email
 from accounts.models import Profile
 
 UserModel = get_user_model()
@@ -13,11 +11,6 @@ UserModel = get_user_model()
 def create_profile(sender, instance, created, **kwargs):
     if created:
         Profile.objects.create(user=instance)
+        send_email.delay(instance.email)
 
-        send_mail(
-            subject='Account created',
-            message='acc was created',
-            from_email=settings.COMPANY_EMAIL,
-            recipient_list=[instance.email]
-        )
 
