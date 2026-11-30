@@ -7,7 +7,7 @@ from django.db.models import Avg, Count
 from django.shortcuts import render, redirect
 from django.template.context_processors import request
 from django.urls import reverse_lazy
-from django.views.generic import DeleteView
+from django.views.generic import DeleteView, CreateView, ListView
 
 from accounts.forms import RegisterForm
 from reviews.models import Review
@@ -16,23 +16,15 @@ from reviews.models import Review
 # Create your views here.
 
 
-def register_view(request):
-    form = RegisterForm(request.POST or None)
+class RegisterView(CreateView):
+    success_url = reverse_lazy('core:load-main-page')
+    template_name = 'account/register-account.html'
+    form_class = RegisterForm
 
-    if request.method == 'POST' and form.is_valid():
-        user = form.save()
-        login(request, user)
-        if user.username.startswith('123test'):
-            permission = Permission.objects.get(
-                codename='delete_employee',
-                content_type__app_label='employees'
-            )
-            user.user_permissions.add(permission)
-        return redirect('core:load-main-page')
-    context = {
-        'form': form
-    }
-    return render(request, 'account/register-account.html', context)
+    def form_valid(self, form):
+        outcome = super().form_valid(form)
+        login(self.request, self.object)
+        return outcome
 
 
 # @user_passes_test(
@@ -79,14 +71,12 @@ def profile_view(request):
     return render(request, 'account/profile.html', context)
 
 
-def user_reviews(request):
-    user = request.user
-    reviews = Review.objects.filter(author=user) or None
-    context = {
-        'reviews': reviews,
-        'user': user
-    }
-    return render(request, 'account/user-reviews.html', context)
+class UserReviews(ListView):
+    template_name = 'account/user-reviews.html'
+    context_object_name = 'reviews'
+
+    def get_queryset(self):
+        return Review.objects.filter(author=self.request.user)
 
 
 class DeleteUserProfile(DeleteView):

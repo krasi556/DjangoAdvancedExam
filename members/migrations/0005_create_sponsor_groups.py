@@ -4,6 +4,7 @@ from django.db import migrations
 
 
 def create_groups(apps, schema_editor):
+    ContentType = apps.get_model('contenttypes', 'ContentType')
     Group = apps.get_model('auth', 'Group')
     Permission = apps.get_model('auth', 'Permission')
 
@@ -11,14 +12,26 @@ def create_groups(apps, schema_editor):
     inner_circle, _ = Group.objects.get_or_create(name='Inner Circle')
     no_lifer, _ = Group.objects.get_or_create(name='No Lifer')
 
-    can_manage_reviews = Permission.objects.get(
-        codename='can_edit_reviews',
-        content_type__app_label='reviews'
+    reviews_content_type, _ = ContentType.objects.get_or_create(
+        app_label='reviews',
+        model='review'
     )
 
-    can_manage_employees = Permission.objects.get(
+    can_manage_reviews, _ = Permission.objects.get_or_create(
+        codename='can_edit_reviews',
+        content_type=reviews_content_type,
+        defaults={'name': 'can edit reviews'}
+    )
+
+    employees_content_type, _ = ContentType.objects.get_or_create(
+        app_label='employees',
+        model='employee'
+    )
+
+    can_manage_employees, _ = Permission.objects.get_or_create(
         codename='can_manage_employees',
-        content_type__app_label='employees'
+        content_type=employees_content_type,
+        defaults={'name': 'Can manage employees'}
     )
 
     super_sponsor.permissions.add(can_manage_reviews)

@@ -8,7 +8,7 @@ from accounts.views import Logout
 app_name = 'accounts'
 
 urlpatterns = [
-    path('register/', views.register_view, name='register'),
+    path('register/', views.RegisterView.as_view(), name='register'),
     path('login/',views.Login.as_view(), name='login'),
     path('logout/', Logout.as_view(), name='logout'),
     path('profile/', views.profile_view, name='profile'),
@@ -37,7 +37,7 @@ urlpatterns = [
     path('password-successfuly-changed/', PasswordChangeDoneView.as_view(
         template_name='account/password-change-done.html'
     ), name='password-change-done'),
-    path('user-reviews/', views.user_reviews, name ='user-reviews'),
+    path('user-reviews/', views.UserReviews.as_view(), name ='user-reviews'),
     path('delete-user/',views.DeleteUserProfile.as_view(),name='delete-user'),
 
 
