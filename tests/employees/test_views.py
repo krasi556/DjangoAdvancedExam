@@ -1,59 +1,82 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
-
-from django.contrib.auth import get_user_model, login, authenticate
 from django.urls import reverse
 
-from accounts.forms import RegisterForm
+from employees.models import Employee
 
 UserModel = get_user_model()
 
 
-class UserRegisterTests(TestCase):
+class EmployeesTests(TestCase):
     def setUp(self):
-        self.register_url = reverse('accounts:register')
+        self.user = UserModel.objects.create_user(
+            username='test',
+            email='test@test.com',
+            password='usertest123',
+        )
 
-        self.form_data = {
-            'username': 'test',
-            'email': 'test@test.com',
-            'password1': 'usertest123',
-            'password2': 'usertest123'
+    def _create_employee(self, **kwargs):
+        default_employee = {
+            'first_name': 'employeetest',
+            'last_name': 'testemployee',
+            'profession': 'FULL_STACK_DEV',
+            'years_of_experience': 11,
+            'hourly_rate': 33,
+            'bio': 'this is a random bio for the employee',
         }
+        default_employee.update(kwargs)
+        return Employee.objects.create(**default_employee)
 
-    def test_if_logged_in_user__after_register(self):
+    def test_show_all_employees(self):
+        response = self.client.get(
+            path=reverse('employees:current-employees')
+        )
+        self.assertEqual(0, response.context_data['employees'].paginator.count)
+        create_one_employee = self._create_employee()
+        response = self.client.get(
+            path=reverse('employees:current-employees')
+        )
+        self.assertEqual(1, response.context_data['employees'].paginator.count)
+
+    def test_show_focused_employee(self):
+        employee_to_find = self._create_employee()
+        response = (self.client.get(
+            path=reverse('employees:focused-employee', kwargs={'pk': employee_to_find.pk}),
+
+        ))
+        self.assertEqual(employee_to_find, response.context_data['employee'])
+
+    def test_delete_own_created_employee__success(self):
+        self.client.force_login(self.user)
+        created_employee = self._create_employee(user=self.user)
         response = self.client.post(
-            path=self.register_url,
-            data=self.form_data
+            path=reverse('employees:delete', kwargs={'pk': created_employee.pk})
         )
-        self.assertEqual(response.status_code, 302)
+        self.assertIsNone(Employee.objects.filter(pk=created_employee.id).first())
 
-        user = response.wsgi_request.user.is_authenticated
-        self.assertTrue(user)
-
-    def test_missing_field_when_register(self):
-        invalid_fields = {
-            'email': 'test@test.com',
-            'password2': 'usertest123'
-        }
+    def test_delete_not_own_created_employee(self):
+        created_employee = self._create_employee()
+        self.client.force_login(self.user)
         response = self.client.post(
-            path=self.register_url,
-            data=invalid_fields
+            path=reverse('employees:delete', kwargs={'pk': created_employee.pk})
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('password1', response.context['form'].errors)
+        self.assertEqual(403, response.status_code)
 
-    def test_email_not_unique(self):
-        self.client.post(
-            path=self.register_url,
-            data=self.form_data
-        )
-        second_user_data = {**self.form_data, 'username': 'testing'}
+    def test_edit_not_own_employee(self):
+        created_employee = self._create_employee()
+        self.client.force_login(self.user)
         response = self.client.post(
-            path=self.register_url,
-            data=second_user_data
+            path=reverse('employees:edit', kwargs={'pk': created_employee.pk})
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('email', response.context['form'].errors)
-        self.assertEqual(
-            UserModel.objects.filter(email='test@test.com').count(),
-            1
+        self.assertEqual(403, response.status_code)
+
+    def test_hire_employee_success(self):
+        created_employee = self._create_employee()
+        status = created_employee.is_available
+        self.client.force_login(self.user)
+        self.assertTrue(status)
+        response = self.client.post(
+            path=reverse('employees:hire-employee', kwargs={'pk': created_employee.pk})
         )
+        created_employee.refresh_from_db()
+        self.assertFalse(created_employee.is_available)

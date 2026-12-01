@@ -42,22 +42,22 @@ def current_employees(request):
     return render(request, 'employees/employees-in-db.html', context)
 
 
-# class CurrentEmployeeListView(ListView):
-#     model = Employee
-#     paginate_by = 3
-#     template_name = 'employees/employees-in-db.html'
-#     context_object_name = 'employees'
-#
-#     def get_queryset(self):
-#         return (
-#             Employee.objects
-#             .annotate(avg_rating=Avg('reviews__rating'))
-#             .order_by(F('avg_rating').desc(nulls_last=True)))
-#
-#     def get_context_data(self, **kwargs):
-#         context = super().get_context_data(**kwargs)
-#         context['employees'] = context['page_obj']
-#         return context
+class CurrentEmployeeListView(LoginRequiredMixin,ListView):
+    model = Employee
+    paginate_by = 3
+    template_name = 'employees/employees-in-db.html'
+    context_object_name = 'employees'
+
+    def get_queryset(self):
+        return (
+            Employee.objects
+            .annotate(avg_rating=Avg('reviews__rating'))
+            .order_by(F('avg_rating').desc(nulls_last=True)))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['employees'] = context['page_obj']
+        return context
 
 class FocusedEmployee(DetailView):
     model = Employee
