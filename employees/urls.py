@@ -18,8 +18,8 @@ urlpatterns = [
 
     ])),
     path('join-us/', include([
-        path('done/', views.new_job, name='new-job'),
-        path('wait/', views.you_would_miss_out, name='you-would-miss-out')
+        path('done/', views.NewJob.as_view(), name='new-job'),
+        path('wait/', views.YouWouldMissOut.as_view(), name='you-would-miss-out')
     ])),
     path('skills-menu/', views.show_skills, name='skills-menu'),
     path('add-skill/', views.AddSkill.as_view(), name='add-skill'),

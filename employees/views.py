@@ -7,7 +7,7 @@ from django.db.models import Avg, F
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy
 
-from django.views.generic import DeleteView, UpdateView, CreateView, DetailView, ListView
+from django.views.generic import DeleteView, UpdateView, CreateView, DetailView, ListView, TemplateView
 from rest_framework import status
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
 from rest_framework.response import Response
@@ -120,13 +120,11 @@ class CreateEmployeeView(CreateView):
         form.instance.user = self.request.user
         return super().form_valid(form)
 
+class NewJob(TemplateView):
+    template_name = 'employees/redirect-to-new-job.html'
 
-def new_job(request):
-    return render(request, 'employees/redirect-to-new-job.html')
-
-
-def you_would_miss_out(request):
-    return render(request, 'employees/you-miss-out.html')
+class YouWouldMissOut(TemplateView):
+    template_name = 'employees/you-miss-out.html'
 
 
 class EditEmployeeView(UserPassesTestMixin, UpdateView):
