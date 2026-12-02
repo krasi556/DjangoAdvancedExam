@@ -1,13 +1,14 @@
 from django.contrib.auth import login, logout, get_user_model
 from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Permission, User
 from django.contrib.auth.views import redirect_to_login, logout_then_login, PasswordResetView, LoginView, LogoutView
 from django.db.models import Avg, Count
 from django.shortcuts import render, redirect
 from django.template.context_processors import request
 from django.urls import reverse_lazy
-from django.views.generic import DeleteView, CreateView, ListView
+from django.views.generic import DeleteView, CreateView, ListView, TemplateView
 
 from accounts.forms import RegisterForm
 from reviews.models import Review
@@ -53,23 +54,21 @@ class Logout(LogoutView):
     next_page = 'core:redirect-home'
 
 
-def profile_view(request):
-    if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
-    user = request.user
-    reviews_count = (Review.objects
-    .filter(author=user)
-    .aggregate(
-        avg_rating=Avg('rating'),
-        reivew_count=Count('id'))
-    )
-    context = {
-        'user': user,
-        'reviews_count': reviews_count['reivew_count'],
-        'avg_rating': reviews_count['avg_rating']
-    }
-    return render(request, 'account/profile.html', context)
+class ProfileView(LoginRequiredMixin, TemplateView):
+    template_name = 'account/profile.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        reviews_count = (Review.objects
+        .filter(author=self.request.user)
+        .aggregate(
+            avg_rating=Avg('rating'),
+            reivew_count=Count('id'))
+        )
+        context['reviews_count']=reviews_count['reivew_count']
+        avg_rating = reviews_count['avg_rating']
+        context['avg_rating'] = f"{avg_rating:.2f}"
+        return context
 
 class UserReviews(ListView):
     template_name = 'account/user-reviews.html'

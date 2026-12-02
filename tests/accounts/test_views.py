@@ -1,10 +1,8 @@
-from django.db.models import Sum
 from django.test import TestCase
 
-from django.contrib.auth import get_user_model, login, authenticate, logout
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from accounts.forms import RegisterForm
 from accounts.models import Profile
 from employees.models import Employee
 from members.models import Endorsement
@@ -24,13 +22,11 @@ class AccountsTests(TestCase):
             'password2': 'usertest123'
         }
 
-
     def _client_post(self):
         return self.client.post(
             path=self.register_url,
             data=self.form_data
         )
-
 
     def test_if_logged_in_user__after_register(self):
         response = self._client_post()
@@ -40,19 +36,18 @@ class AccountsTests(TestCase):
         self.assertTrue(user)
 
     def test_user_must_be_logged_in_success(self):
-        response = self._client_post().wsgi_request.user
+        self._client_post().wsgi_request.user
         show_employees = self.client.get(
             path=reverse('employees:current-employees'),
         )
-        self.assertEqual(200,show_employees.status_code)
+        self.assertEqual(200, show_employees.status_code)
 
     def test_user_not_logged_in__redirect_to_login(self):
         self.client.logout()
         show_employees = self.client.get(
             path=reverse('employees:current-employees'),
         )
-        self.assertEqual(302,show_employees.status_code)
-
+        self.assertEqual(302, show_employees.status_code)
 
     def test_missing_field_when_register(self):
         invalid_fields = {
@@ -99,7 +94,7 @@ class AccountsTests(TestCase):
             bio='this is a random bio for the employee',
 
         )
-        create_review = Review.objects.create(
+        Review.objects.create(
             employee=random_employee,
             author=current_user,
             text='random text message applied',
@@ -123,7 +118,7 @@ class AccountsTests(TestCase):
             hourly_rate=33,
             bio='this is a random bio for the employee',
         )
-        donation = Endorsement.objects.create(
+        Endorsement.objects.create(
             sponsor=current_user,
             employee=random_employee,
             amount=100000

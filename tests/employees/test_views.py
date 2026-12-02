@@ -28,11 +28,12 @@ class EmployeesTests(TestCase):
         return Employee.objects.create(**default_employee)
 
     def test_show_all_employees(self):
+        self.client.force_login(self.user)
         response = self.client.get(
             path=reverse('employees:current-employees')
         )
         self.assertEqual(0, response.context_data['employees'].paginator.count)
-        create_one_employee = self._create_employee()
+        self._create_employee()
         response = self.client.get(
             path=reverse('employees:current-employees')
         )
@@ -49,7 +50,7 @@ class EmployeesTests(TestCase):
     def test_delete_own_created_employee__success(self):
         self.client.force_login(self.user)
         created_employee = self._create_employee(user=self.user)
-        response = self.client.post(
+        self.client.post(
             path=reverse('employees:delete', kwargs={'pk': created_employee.pk})
         )
         self.assertIsNone(Employee.objects.filter(pk=created_employee.id).first())
@@ -75,7 +76,7 @@ class EmployeesTests(TestCase):
         status = created_employee.is_available
         self.client.force_login(self.user)
         self.assertTrue(status)
-        response = self.client.post(
+        self.client.post(
             path=reverse('employees:hire-employee', kwargs={'pk': created_employee.pk})
         )
         created_employee.refresh_from_db()
