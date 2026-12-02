@@ -4,8 +4,8 @@ from core import views
 
 app_name = 'core'
 urlpatterns = [
-    path('', views.load_main_page, name='load-main-page'),
-    path('redirect-home/', views.redirect_to_main_page, name='redirect-home'),
-    path('about-us/', views.load_about_us, name='about-us'),
-    path('contact-us/', views.contact_us, name='contact-us')
+    path('', views.LoadMainPageView.as_view(), name='load-main-page'),
+    path('redirect-home/', views.RedirectToMainPage.as_view(), name='redirect-home'),
+    path('about-us/', views.LoadAboutUsPage.as_view(), name='about-us'),
+    path('contact-us/', views.ContactUs.as_view(), name='contact-us')
 ]

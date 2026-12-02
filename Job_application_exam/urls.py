@@ -20,6 +20,7 @@ from django.contrib import admin
 from django.urls import path, include
 from drf_spectacular.views import SpectacularSwaggerView, SpectacularRedocView, SpectacularAPIView
 
+from core.views import Custom404View
 from members.views import EndorsementDonateView
 
 swagger = [
@@ -49,5 +50,5 @@ urlpatterns = [
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) + swagger
 
-handler404 = 'core.views.handle_error404'
+handler404 = Custom404View.as_view()
 

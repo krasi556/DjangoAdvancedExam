@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
 from rest_framework.views import APIView
 
-from core.views import handle_error404
+from core.views import Custom404View
 from employees.forms import EmployeeBase, DeleteEmployee, EditEmployee, CreateEmployee, SearchForm, SkillCreate
 from employees.models import Employee, Skill
 from employees.serializers import EmployeeSerializer
@@ -167,7 +167,7 @@ def show_skills(request):
         try:
             ids = [int(num) for num in request.GET.getlist('skills')]
         except ValueError:
-            return handle_error404(request, None)
+            return Custom404View.as_view()
         if ids:
             get_skills_and_employees = get_skills_and_employees.filter(id__in=ids)
         if skill_to_search:

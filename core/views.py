@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect
+from django.urls import reverse_lazy
+from django.views.generic import TemplateView, RedirectView, FormView
 
 from core.forms import TotallyLegitForm
 from employees.models import Employee
@@ -8,36 +10,33 @@ from employees.models import Employee
 
 # Create your views here.
 
-def load_main_page(request):
-    top_employee = Employee.objects.get_top_rated()
-    users = get_user_model().objects.all().count()
-    user = request.user 
-    context = {
-        'employee': top_employee,
-        'user': user,
-        'users':users
-    }
+class LoadMainPageView(TemplateView):
+    template_name = 'core/main-page.html'
 
-    return render(request, 'core/main-page.html', context)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        top_employee = Employee.objects.get_top_rated()
+        context['employee'] = top_employee
+        return context
 
 
-def handle_error404(request, exception):
-    return render(request, '404.html', status=404)
+class Custom404View(TemplateView):
+    template_name = '404.html'
+
+    def render_to_response(self, context, **response_kwargs):
+        response_kwargs['status'] = 404
+        return super().render_to_response(context, **response_kwargs)
 
 
-def redirect_to_main_page(request):
-    return redirect('core:load-main-page')
+class RedirectToMainPage(RedirectView):
+    pattern_name = 'core:load-main-page'
 
 
-def load_about_us(request):
-    return render(request, 'core/about-us.html')
+class LoadAboutUsPage(TemplateView):
+    template_name = 'core/about-us.html'
 
 
-def contact_us(request):
-    form = TotallyLegitForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        return redirect('core:load-main-page')
-    context = {
-        'form': form
-    }
-    return render(request, 'core/contact-us.html', context)
+class ContactUs(FormView):
+    template_name = 'core/contact-us.html'
+    form_class = TotallyLegitForm
+    success_url = reverse_lazy('core:load-main-page')
