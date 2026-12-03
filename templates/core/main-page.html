@@ -2,7 +2,12 @@
 {% block body_class %}main-bg{% endblock %}
 {% block content %}
     <div class="row align-items-center g-5 py-4">
-        <h1>Hello there {{ user|default:'Anonymous' }}</h1>
+        <h1>Hello there {% if user.is_authenticated %}
+            {{ user }}
+        {% else %}
+            Anonymous
+        {% endif %}
+        </h1>
         {% if messages %}
             {% for message in messages %}
                 <p>{{ message }}</p>

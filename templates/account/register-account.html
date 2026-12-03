@@ -1,14 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>register</title>
-</head>
-<body>
-<form method="post">
-    {% csrf_token %}
-    {{ form }}
-    <button>Submit</button>
-</form>
-</body>
-</html>
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card shadow-sm mx-auto mt-4" style="width: 55%">
+    <div class="card-header px-4 py-3">
+        <h4 class="mb-0">Register profile</h4>
+    </div>
+    <div class="card-body pt-3 ps-5 pe-3 pb-3">
+        <form method="POST">
+            {% csrf_token %}
+            {{ form }}
+            <div class="d-flex gap-4 mt-4">
+                <button type="submit" class="btn btn-primary py-2">
+                    Register
+                </button>
+                <a href="{% url 'accounts:profile' %}"
+                   class="btn btn-outline-secondary py-2">
+                    Will do it later
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -48,7 +48,7 @@ urlpatterns = [
     path('accounts/',include('accounts.urls')),
     path('api/',include('members.urls')),
 
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) + swagger
+] + swagger
 
 handler404 = Custom404View.as_view()
 

@@ -71,7 +71,7 @@ class Employee(models.Model):
     bio = models.TextField()
     photo = CloudinaryField(
         'image',
-        default='img-def-not-ai.png',
+        default='https://res.cloudinary.com/u2kl2vcc/image/upload/v1796310479/img-def-not-ai.png',
         blank=True,
     )
 

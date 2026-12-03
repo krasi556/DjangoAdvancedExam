@@ -34,6 +34,7 @@ class EmployeeBase(forms.ModelForm):
 class DeleteEmployee(EmployeeBase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields.pop('photo')
         for field in self.fields.values():
             field.disabled = True
 

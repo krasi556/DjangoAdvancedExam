@@ -8,9 +8,10 @@ from django.db.models import Avg, Count
 from django.shortcuts import render, redirect
 from django.template.context_processors import request
 from django.urls import reverse_lazy
-from django.views.generic import DeleteView, CreateView, ListView, TemplateView
+from django.views.generic import DeleteView, CreateView, ListView, TemplateView, UpdateView
 
-from accounts.forms import RegisterForm
+from accounts.forms import RegisterForm, EditProfile
+from accounts.models import Profile
 from reviews.models import Review
 
 
@@ -65,10 +66,10 @@ class ProfileView(LoginRequiredMixin, TemplateView):
             avg_rating=Avg('rating'),
             reivew_count=Count('id'))
         )
-        context['reviews_count']=reviews_count['reivew_count']
         avg_rating = reviews_count['avg_rating']
-        context['avg_rating'] = f"{avg_rating:.2f}"
+        context['avg_rating'] = f"{avg_rating or 0:.2f}"
         return context
+
 
 class UserReviews(ListView):
     template_name = 'account/user-reviews.html'
@@ -76,6 +77,23 @@ class UserReviews(ListView):
 
     def get_queryset(self):
         return Review.objects.filter(author=self.request.user)
+
+    def get_context_data(
+            self, *, object_list=None, **kwargs
+    ):
+        context = super().get_context_data(**kwargs)
+        context['reviews_count'] = Review.objects.filter(author=self.request.user).count
+        return context
+
+
+class EditProfileView(LoginRequiredMixin, UpdateView):
+    model = Profile
+    form_class = EditProfile
+    template_name = 'account/edit-profile.html'
+    success_url = reverse_lazy('accounts:profile')
+
+    def get_object(self, queryset=None):
+        return self.request.user.profile
 
 
 class DeleteUserProfile(DeleteView):

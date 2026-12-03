@@ -12,6 +12,7 @@ urlpatterns = [
     path('login/',views.Login.as_view(), name='login'),
     path('logout/', Logout.as_view(), name='logout'),
     path('profile/', views.ProfileView.as_view(), name='profile'),
+    path('edit-profile/', views.EditProfileView.as_view(), name='edit-profile'),
     path('password-reset/', PasswordResetView.as_view(  # sends it to the email  MUST INCLUDE EMAIL HTML
         email_template_name='account/password-reset-email.html',
         template_name='account/password-reset.html',

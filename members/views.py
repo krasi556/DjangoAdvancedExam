@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import CreateView
 from rest_framework.permissions import IsAuthenticated
@@ -21,7 +22,7 @@ class EmployeeViewSet(ModelViewSet):
     serializer_class = EmployeeWriteSerialize  # THIS WILL BE CHANGED  WITH EmployeeWriteSerialize IF I GOT TIME LEFT !!!!!!
 
 
-class EndorsementDonateView(CreateView):
+class EndorsementDonateView(LoginRequiredMixin, CreateView):
     success_url = reverse_lazy('accounts:profile')
     model = Endorsement
     form_class = EndorsementForm
@@ -33,6 +34,7 @@ class EndorsementDonateView(CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['employee'] = self.get_employee()
+        context['donate_form'] = EndorsementForm()
         return context
 
     def form_valid(self, form):

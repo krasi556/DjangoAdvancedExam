@@ -1,8 +1,7 @@
-from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm, UserChangeForm
-from django.forms.fields import EmailField
+from django.contrib.auth.forms import UserCreationForm
+from django import forms
 
-from accounts.models import User
+from accounts.models import User, Profile
 
 
 class RegisterForm(UserCreationForm):
@@ -10,6 +9,11 @@ class RegisterForm(UserCreationForm):
         model = User
         fields = ['username', 'email', 'password1', 'password2']
 
+
+class EditProfile(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['first_name', 'last_name', 'bio']
 #
 # UserModel = get_user_model()
 #

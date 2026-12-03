@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
 from django.db.models import Avg
 from django.shortcuts import render, get_object_or_404, redirect
@@ -31,7 +32,7 @@ def show_employees_for_review(request):
     return render(request, 'reviews/review-employees.html', context)
 
 
-class LeaveReview(CreateView):
+class LeaveReview(LoginRequiredMixin, CreateView):
     template_name = 'reviews/review-details.html'
     model = Review
     form_class = CreateReview
@@ -63,7 +64,7 @@ class CurrentEmployeeReviews(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         employee = self.get_employee(kwargs['employee_id'])
-        context['avg_rating'] = f"{employee.avg_rating:.2f}"
+        context['avg_rating'] = f"{employee.avg_rating or 0:.2f}"
         context['reviews'] = employee.reviews.all()
         context['employee'] = employee
         return context

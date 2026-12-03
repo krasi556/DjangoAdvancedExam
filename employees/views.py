@@ -1,18 +1,14 @@
-from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import PermissionRequiredMixin, LoginRequiredMixin, UserPassesTestMixin
-from django.contrib.auth.views import redirect_to_login
-from django.core.paginator import Paginator
+
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+
 from django.db.models import Avg, F
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy
 
 from django.views.generic import DeleteView, UpdateView, CreateView, DetailView, ListView, TemplateView
-from rest_framework import status
+
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
-from rest_framework.response import Response
-from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
-from rest_framework.views import APIView
+
 
 from core.views import Custom404View
 from employees.forms import EmployeeBase, DeleteEmployee, EditEmployee, CreateEmployee, SearchForm, SkillCreate
@@ -26,23 +22,8 @@ from reviews.models import Review
 # Create your views here.
 
 
-def current_employees(request):
-    if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
-    obj_employees = (Employee.objects
-                     .annotate(avg_rating=Avg('reviews__rating'))
-                     .order_by(F('avg_rating').desc(nulls_last=True), )
-                     )
-    paginator = Paginator(obj_employees, 6)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-    context = {
-        'employees': page_obj
-    }
-    return render(request, 'employees/employees-in-db.html', context)
 
-
-class CurrentEmployeeListView(LoginRequiredMixin,ListView):
+class CurrentEmployeeListView(ListView):
     model = Employee
     paginate_by = 3
     template_name = 'employees/employees-in-db.html'
@@ -99,7 +80,7 @@ class LeaveAReview(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class HireEmployee(UpdateView):
+class HireEmployee(LoginRequiredMixin, UpdateView):
     model = Employee
     template_name = 'employees/focused-employee.html'
 
@@ -110,7 +91,7 @@ class HireEmployee(UpdateView):
         return redirect('employees:focused-employee', pk=self.object.pk)
 
 
-class CreateEmployeeView(CreateView):
+class CreateEmployeeView(LoginRequiredMixin, CreateView):
     model = Employee
     form_class = CreateEmployee
     success_url = reverse_lazy('employees:new-job')
@@ -127,7 +108,7 @@ class YouWouldMissOut(TemplateView):
     template_name = 'employees/you-miss-out.html'
 
 
-class EditEmployeeView(UserPassesTestMixin, UpdateView):
+class EditEmployeeView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Employee
     template_name = 'employees/edit-employee.html'
     form_class = EditEmployee
@@ -137,7 +118,7 @@ class EditEmployeeView(UserPassesTestMixin, UpdateView):
         return self.get_object().user == self.request.user
 
 
-class DeleteEmployeeView(UserPassesTestMixin, DeleteView):
+class DeleteEmployeeView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Employee
     template_name = 'employees/delete-employee.html'
     form_class = DeleteEmployee
@@ -150,7 +131,6 @@ class DeleteEmployeeView(UserPassesTestMixin, DeleteView):
         kwargs = super().get_form_kwargs()
         kwargs['instance'] = self.object
         return kwargs
-
 
 def show_skills(request):
     get_skills_and_employees = (Skill.objects
@@ -181,7 +161,7 @@ def show_skills(request):
     return render(request, 'employees/skills/skills-main-menu.html', context)
 
 
-class AddSkill(CreateView):
+class AddSkill(LoginRequiredMixin, CreateView):
     model = Skill
     template_name = 'employees/skills/create-new-skill.html'
     success_url = reverse_lazy('employees:skills-menu')
@@ -207,6 +187,7 @@ class ViewEmployees(ListCreateAPIView):
 
     queryset = Employee.objects.all()
     serializer_class = EmployeeSerializer
+
 
 
 class ViewEmployee(RetrieveUpdateDestroyAPIView):

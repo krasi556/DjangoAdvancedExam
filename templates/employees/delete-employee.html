@@ -5,6 +5,12 @@
             <h4 class="mb-0">Delete employee</h4>
         </div>
         <div class="card-body pt-3 ps-5 pe-3 pb-0">
+            {% if object.photo %}
+                <img src="{{ object.photo.url }}"
+                     alt="{{ object.first_name }}"
+                     class="img-fluid rounded"
+                     style="max-width: 250px;">
+            {% endif %}
             <form method="POST" class="empty-form">
                 {% csrf_token %}
                 {{ form }}
