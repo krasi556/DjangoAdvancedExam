@@ -112,7 +112,6 @@ class Employee(models.Model):
             self.current_task = 'Currently available'
         super().save(*args, **kwargs)
 
-
 class Skill(models.Model):
     name = models.CharField(max_length=100
                             , unique=True)
@@ -122,3 +121,5 @@ class Skill(models.Model):
 
     def __str__(self):
         return self.name
+
+

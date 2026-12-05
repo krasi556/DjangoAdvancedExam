@@ -73,11 +73,19 @@
                                                 <small class="text-muted">{{ skill.employees.count }} employees</small>
                                             </span>
                                             </summary>
-                                            <div class="skill-employees d-flex gap-3 p-3 bg-light border-top border-secondary-subtle">
-                                                {% for employee in skill.employees.all %}
-                                                    <a href="{% url 'employees:focused-employee' employee.id %}"
-                                                       class="btn btn-sm btn-outline-primary rounded-pill ">{{ employee.first_last_name }}</a>
-                                                {% endfor %}
+                                            <div class="skill-employees p-3 bg-light border-top border-secondary-subtle">
+                                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                                    {% for employee in skill.employees.all %}
+                                                        <a href="{% url 'employees:focused-employee' employee.id %}"
+                                                           class="btn btn-sm btn-outline-primary rounded-pill">{{ employee.first_last_name }}</a>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="d-flex gap-2 justify-content-end">
+                                                    <a href="{% url 'employees:edit-skill' skill.id %}"
+                                                       class="btn btn-sm btn-outline-secondary">Edit</a>
+                                                    <a href="{% url 'employees:delete-skill' skill.id %}"
+                                                       class="btn btn-sm btn-outline-danger">Delete</a>
+                                                </div>
                                             </div>
                                         </details>
                                     {% endif %}

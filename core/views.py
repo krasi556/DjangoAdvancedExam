@@ -19,6 +19,12 @@ class LoadMainPageView(TemplateView):
         context['employee'] = top_employee
         return context
 
+class Custom500View(TemplateView):
+    template_name = '500.html'
+    
+    def render_to_response(self, context, **response_kwargs):
+        response_kwargs['status'] = 500
+        return super().render_to_response(context, **response_kwargs)
 
 class Custom404View(TemplateView):
     template_name = '404.html'

@@ -1,4 +1,3 @@
-
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 from django.db.models import Avg, F
@@ -10,9 +9,9 @@ from django.views.generic import DeleteView, UpdateView, CreateView, DetailView,
 
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
 
-
 from core.views import Custom404View
-from employees.forms import EmployeeBase, DeleteEmployee, EditEmployee, CreateEmployee, SearchForm, SkillCreate
+from employees.forms import EmployeeBase, DeleteEmployee, EditEmployee, CreateEmployee, SearchForm, SkillCreate, \
+    EditSkill, DeleteSkill
 from employees.models import Employee, Skill
 from employees.serializers import EmployeeSerializer
 from members.forms import EndorsementForm
@@ -21,7 +20,6 @@ from reviews.models import Review
 
 
 # Create your views here.
-
 
 
 class CurrentEmployeeListView(ListView):
@@ -40,6 +38,7 @@ class CurrentEmployeeListView(ListView):
         context = super().get_context_data(**kwargs)
         context['employees'] = context['page_obj']
         return context
+
 
 class FocusedEmployee(DetailView):
     model = Employee
@@ -102,8 +101,10 @@ class CreateEmployeeView(LoginRequiredMixin, CreateView):
         form.instance.user = self.request.user
         return super().form_valid(form)
 
+
 class NewJob(TemplateView):
     template_name = 'employees/redirect-to-new-job.html'
+
 
 class YouWouldMissOut(TemplateView):
     template_name = 'employees/you-miss-out.html'
@@ -116,7 +117,7 @@ class EditEmployeeView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     success_url = reverse_lazy('employees:current-employees')
 
     def test_func(self):
-        return self.get_object().user == self.request.user # PERMISSIONS
+        return self.get_object().user == self.request.user  # PERMISSIONS
 
 
 class DeleteEmployeeView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -126,12 +127,13 @@ class DeleteEmployeeView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     success_url = reverse_lazy('core:load-main-page')
 
     def test_func(self):
-        return self.get_object().user == self.request.user # PERMISIONSS
+        return self.get_object().user == self.request.user  # PERMISIONSS
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['instance'] = self.object
         return kwargs
+
 
 def show_skills(request):
     get_skills_and_employees = (Skill.objects
@@ -190,7 +192,6 @@ class ViewEmployees(ListCreateAPIView):
     serializer_class = EmployeeSerializer
 
 
-
 class ViewEmployee(RetrieveUpdateDestroyAPIView):
     queryset = Employee.objects.all()
     serializer_class = EmployeeSerializer
@@ -221,3 +222,22 @@ class ViewEmployee(RetrieveUpdateDestroyAPIView):
     #     return Response(status=HTTP_204_NO_CONTENT)
     #
     #
+
+
+class EditSkillsView(LoginRequiredMixin, UpdateView):
+    model = Skill
+    form_class = EditSkill
+    template_name = 'employees/skills/edit-skill.html'
+    success_url = reverse_lazy('employees:skills-menu')
+
+
+class DeleteSkillsView(LoginRequiredMixin, DeleteView):
+    model = Skill
+    form_class = DeleteSkill
+    template_name = 'employees/skills/delete-skill.html'
+    success_url = reverse_lazy('employees:skills-menu')
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['instance'] = self.object
+        return kwargs

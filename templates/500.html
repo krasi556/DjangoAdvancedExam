@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %} Server error 500 {% endblock %}
+
+{% block content %}
+    <p>Oops, our AI broke something on the server side. We're on it (allegedly).</p>
+    <a href="{% url 'core:redirect-home' %}">
+        <button>Back to homepage</button>
+    </a>
+{% endblock %}

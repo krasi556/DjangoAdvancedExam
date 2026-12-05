@@ -10,7 +10,6 @@ class EmployeeTierAccess(BasePermission):
     }
 
     def has_permission(self, request, view):
-        print(request.user.profile.tier)
         if request.method in SAFE_METHODS:
             return True
         group_found = self.METHOD_GROUPS.get(request.method, [])

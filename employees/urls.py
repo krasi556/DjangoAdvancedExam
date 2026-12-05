@@ -23,6 +23,11 @@ urlpatterns = [
     ])),
     path('skills-menu/', views.show_skills, name='skills-menu'),
     path('add-skill/', views.AddSkill.as_view(), name='add-skill'),
+    path('skill-<int:pk>/', include([
+        path('edit/', views.EditSkillsView.as_view(),name='edit-skill'),
+        path('delete/',views.DeleteSkillsView.as_view(),name='delete-skill')
+    ])),
+
     #path('employees-data/', views.ViewEmployees.as_view(), name='employees-data'),
     #path('employee-data-<int:employee_id>/',views.ViewEmployee.as_view(), name ='employee-data'),
 
