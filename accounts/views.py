@@ -71,7 +71,7 @@ class ProfileView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class UserReviews(ListView):
+class UserReviews(LoginRequiredMixin, ListView):
     template_name = 'account/user-reviews.html'
     context_object_name = 'reviews'
 

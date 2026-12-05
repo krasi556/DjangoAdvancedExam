@@ -2,6 +2,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 from django.db.models import Avg, F
+from django.http import Http404
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy
 
@@ -115,7 +116,7 @@ class EditEmployeeView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     success_url = reverse_lazy('employees:current-employees')
 
     def test_func(self):
-        return self.get_object().user == self.request.user
+        return self.get_object().user == self.request.user # PERMISSIONS
 
 
 class DeleteEmployeeView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -125,7 +126,7 @@ class DeleteEmployeeView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     success_url = reverse_lazy('core:load-main-page')
 
     def test_func(self):
-        return self.get_object().user == self.request.user
+        return self.get_object().user == self.request.user # PERMISIONSS
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -145,7 +146,7 @@ def show_skills(request):
         try:
             ids = [int(num) for num in request.GET.getlist('skills')]
         except ValueError:
-            return Custom404View.as_view()
+            raise Http404
         if ids:
             get_skills_and_employees = get_skills_and_employees.filter(id__in=ids)
         if skill_to_search:

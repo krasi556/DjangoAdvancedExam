@@ -46,7 +46,7 @@ urlpatterns = [
     path('employees/<int:id>/donate/',EndorsementDonateView.as_view(),name='donate'),
     path('reviews/', include('reviews.urls')),
     path('accounts/',include('accounts.urls')),
-    path('api/',include('members.urls')),
+    path('api/',include('members.urls')), # must fix latero n
 
 ] + swagger
 

@@ -34,7 +34,7 @@ class EndorsementDonateView(LoginRequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['employee'] = self.get_employee()
-        context['donate_form'] = EndorsementForm()
+        context['donate_form'] = context['form']
         return context
 
     def form_valid(self, form):

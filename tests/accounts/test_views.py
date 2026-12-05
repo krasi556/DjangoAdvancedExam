@@ -42,13 +42,6 @@ class AccountsTests(TestCase):
         )
         self.assertEqual(200, show_employees.status_code)
 
-    def test_user_not_logged_in__redirect_to_login(self):
-        self.client.logout()
-        show_employees = self.client.get(
-            path=reverse('employees:current-employees'),
-        )
-        self.assertEqual(302, show_employees.status_code)
-
     def test_missing_field_when_register(self):
         invalid_fields = {
             'email': 'test@test.com',

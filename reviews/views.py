@@ -43,7 +43,7 @@ class LeaveReview(LoginRequiredMixin, CreateView):
         )
 
     def get_employee(self):
-        return Employee.objects.get(pk=self.kwargs['employee_id'])
+        return get_object_or_404(Employee, pk=self.kwargs['employee_id'])
 
     def form_valid(self, form):
         form.instance.employee = self.get_employee()
