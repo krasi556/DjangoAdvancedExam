@@ -10,7 +10,7 @@ from employees.models import Employee
 from members.forms import EndorsementForm
 from members.models import Endorsement
 from members.permissions import EmployeeTierAccess
-from members.serializers import EmployeeWriteSerialize, CasualEmployee
+from members.serializers import EmployeeWriteSerialize
 
 
 # Create your views here.
