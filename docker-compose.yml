@@ -1,12 +1,51 @@
+
 services:
+  redis:
+    image: redis:alpine
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn Job_application_exam.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - media_volume:/app/media
+      - static_volume:/app/static_files
+      - sqlite_data:/data
+    env_file:
+      - .env
+    environment:
+      SQLITE_NAME: /data/db.sqlite3
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    expose:
+      - "8000"
+    depends_on:
+      - redis
+
+  celery_worker:
+    build: .
+    command: celery -A Job_application_exam worker --loglevel=info -Q emails,celery # slaga se worker koito nabliudawa tozi quee aka emails
+    env_file:
+      - .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      - redis
+
   nginx:
     image: nginx
     ports:
-      - '81:80'
+      - "80:80"
     volumes:
-      - './nginx/nginx.conf:/etc/nginx/nginx.conf'
-      - './static_files:/usr/share/nginx/html/static_files'
-  redis:
-    image: redis
-    ports:
-      - '6379:6379'
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - media_volume:/usr/share/nginx/html/media
+      - static_volume:/usr/share/nginx/html/static_files
+    depends_on:
+      - web
+
+volumes:
+  media_volume:
+  static_volume:
+  sqlite_data:

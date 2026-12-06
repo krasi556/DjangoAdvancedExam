@@ -1,4 +1,3 @@
-from cloudinary.utils import cloudinary_url
 from rest_framework import serializers
 from accounts.models import Profile
 from employees.models import Employee
@@ -15,10 +14,9 @@ class EmployeeWriteSerialize(serializers.ModelSerializer):
     photo = serializers.SerializerMethodField()
 
     def get_photo(self, obj):
-        if isinstance(obj.photo, str):
-            url, _ = cloudinary_url(obj.photo)
-            return url
-        return obj.photo.url
+        if obj.photo:
+            return obj.photo.url
+        return None
 
     class Meta:
         model = Employee

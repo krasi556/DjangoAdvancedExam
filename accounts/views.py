@@ -82,7 +82,7 @@ class UserReviews(LoginRequiredMixin, ListView):
             self, *, object_list=None, **kwargs
     ):
         context = super().get_context_data(**kwargs)
-        context['reviews_count'] = Review.objects.filter(author=self.request.user).count
+        context['reviews_count'] = Review.objects.filter(author=self.request.user).count()
         return context
 
 
@@ -96,7 +96,7 @@ class EditProfileView(LoginRequiredMixin, UpdateView):
         return self.request.user.profile
 
 
-class DeleteUserProfile(DeleteView):
+class DeleteUserProfile(LoginRequiredMixin, DeleteView):
     success_url = reverse_lazy('core:redirect-home')
     template_name = 'account/delete-user.html'
 

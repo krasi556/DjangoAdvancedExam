@@ -69,9 +69,9 @@ class Employee(models.Model):
 
     )
     bio = models.TextField()
-    photo = CloudinaryField(
-        'image',
-        blank=True,
+    photo = models.ImageField(
+        blank=True
+
     )
 
     skills = models.ManyToManyField(
