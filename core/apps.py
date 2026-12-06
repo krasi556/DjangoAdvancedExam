@@ -1,16 +1,25 @@
-from django.apps import AppConfig
 import os
+import threading
+from django.apps import AppConfig
+
 class CoreConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'core'
+
+    _worker_thread_started = False
+
     def ready(self):
-        if not os.environ.get('IS_WEB_PROCESS'):
+        if os.environ.get('IS_WEB_PROCESS') != '1':
             return
-        import threading
+        if self._worker_thread_started:
+            return
+
         from Job_application_exam.worker_runner import start_worker_in_thread
 
-        threading.Thread(
+        worker_thread = threading.Thread(
             target=start_worker_in_thread,
+            name='celery-worker',
             daemon=True,
-        ).start()
-
+        )
+        worker_thread.start()
+        self._worker_thread_started = True

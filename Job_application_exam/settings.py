@@ -13,8 +13,10 @@ import os
 import sys
 import dj_database_url
 
+
 from pathlib import Path
 from dotenv import load_dotenv
+from kombu import Queue
 
 load_dotenv()
 
@@ -178,10 +180,14 @@ MAILJET_SECRET_KEY = os.environ.get('MAILJET_SECRET_KEY')
 CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
 
+CELERY_TASK_QUEUES = (
+    Queue('emails'),
+)
+
 CELERY_TASK_ROUTES = {
     'accounts.tasks.send_email': {'queue': 'emails'},
+    'accounts.tasks.celery_health_check': {'queue': 'emails'},
 }
-
 USE_TZ = True
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.mailjet.com'
