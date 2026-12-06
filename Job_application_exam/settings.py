@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import os
 import sys
+import dj_database_url
+
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -50,13 +52,22 @@ INSTALLED_APPS = [
                      'django.contrib.staticfiles',
                      'rest_framework',
                      'drf_spectacular',
+                     'cloudinary',
+                     'cloudinary_storage',
                      'django_celery_beat',
                  ] + ADDITIONAL_APPS
 
-# DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
+    'API_KEY': os.getenv('CLOUDINARY_API_KEY'),
+    'API_SECRET': os.getenv('CLOUDINARY_API_SECRET'),
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -109,28 +120,24 @@ WSGI_APPLICATION = 'Job_application_exam.wsgi.application'
 # DB_USER = os.getenv('DB_USER') # postgres related
 # DB_PASSWORD = os.getenv('DB_PASSWORD')
 
-# if DB_USER and DB_PASSWORD:
-#
-#     DATABASES = {
-#         "default": {
-#             "ENGINE": "django.db.backends.postgresql",
-#             "NAME": "djangoadvexam",
-#             "USER": DB_USER,
-#             "PASSWORD": DB_PASSWORD,
-#             "HOST": os.getenv('DB_HOST', 'localhost'),
-#             "PORT": os.getenv('DB_PORT', '5432'),
-#         }
-#     }
-# else:
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.getenv(
-            'SQLITE_NAME',
-            BASE_DIR / 'db.sqlite3'
+# Database
+
+DATABASE_URL = os.getenv('DATABASE_URL')
+
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.config(
+            conn_max_age=600,
+            conn_health_checks=True,
         )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -171,6 +178,10 @@ MAILJET_SECRET_KEY = os.environ.get('MAILJET_SECRET_KEY')
 CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
 
+CELERY_TASK_ROUTES = {
+    'accounts.tasks.send_email': {'queue': 'emails'},
+}
+
 USE_TZ = True
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.mailjet.com'
@@ -190,6 +201,16 @@ LOGOUT_REDIRECT_URL = 'core:redirect-home'
 STATIC_ROOT = BASE_DIR / 'static_files'
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = 'media/'

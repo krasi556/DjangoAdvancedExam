@@ -3,7 +3,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 
 
-@shared_task(queue='emails')
+@shared_task
 def send_email(instance_email):
     send_mail(
         subject='Account created',
