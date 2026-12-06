@@ -29,7 +29,7 @@ urlpatterns = [
          ), name='password-reset-confirm'),
     path('password-reset-complete/', PasswordResetCompleteView.as_view(
         # JUST THE CONFIRMATION AFTER CHANGING THE EMAIL
-        # template_name='account/password-reset-complete.html',
+         template_name='account/password-reset-complete.html',
     ), name='password-reset-complete'),
     path('password-change/', PasswordChangeView.as_view(
         template_name='account/password-change.html',

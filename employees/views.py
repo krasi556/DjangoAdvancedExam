@@ -117,7 +117,9 @@ class EditEmployeeView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     success_url = reverse_lazy('employees:current-employees')
 
     def test_func(self):
-        return self.get_object().user == self.request.user  # PERMISSIONS
+        return (self.get_object().user == self.request.user
+                or self.request.user.has_perm('employees.can_manage_employees'))  # PERMISSIONS
+
 
 
 class DeleteEmployeeView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -127,7 +129,8 @@ class DeleteEmployeeView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     success_url = reverse_lazy('core:load-main-page')
 
     def test_func(self):
-        return self.get_object().user == self.request.user  # PERMISIONSS
+        return (self.get_object().user == self.request.user
+                or self.request.user.has_perm('employees.can_manage_employees'))   # PERMISIONSS
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

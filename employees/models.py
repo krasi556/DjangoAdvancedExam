@@ -1,6 +1,6 @@
 import random
+from decimal import Decimal
 
-from cloudinary.models import CloudinaryField
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -65,7 +65,7 @@ class Employee(models.Model):
     hourly_rate = models.DecimalField(
         max_digits=6,
         decimal_places=2,
-        validators=[MinValueValidator(0.1)]
+        validators=[MinValueValidator(Decimal('0.1'))]
 
     )
     bio = models.TextField()

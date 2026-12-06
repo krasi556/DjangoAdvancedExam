@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.paginator import Paginator
 from django.db.models import Avg
 from django.shortcuts import render, get_object_or_404, redirect
@@ -83,19 +83,12 @@ class CurrentEmployeeReviews(TemplateView):
 #     return decorator
 
 
-class EditReviewView(UpdateView):
+class EditReviewView(UserPassesTestMixin, UpdateView):
     model = Review
     form_class = EditReview
     template_name = 'reviews/edit-review.html'
     pk_url_kwarg = 'review_id'
     success_url = reverse_lazy('core:redirect-home')
-
-    def dispatch(self, request, *args, **kwargs):
-        review = get_object_or_404(Review, pk=self.kwargs['review_id'])
-        if review.author != self.request.user:
-            messages.error(self.request, 'You got no permission')
-            return redirect('core:redirect-home')
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -103,8 +96,12 @@ class EditReviewView(UpdateView):
         context['review'] = self.object
         return context
 
+    def test_func(self):
+        return (self.get_object().author == self.request.user
+                or self.request.user.has_perm('reviews.can_edit_reviews'))
 
-class DeleteReviewView(DeleteView):
+
+class DeleteReviewView(UserPassesTestMixin, DeleteView):
     model = Review
     form_class = DeleteReview
     template_name = 'reviews/delete-review.html'
@@ -115,13 +112,6 @@ class DeleteReviewView(DeleteView):
             'reviews:current-employee-reviews', kwargs={'employee_id': self.object.employee_id}
         )
 
-    def dispatch(self, request, *args, **kwargs):
-        review = get_object_or_404(Review, pk=self.kwargs['review_id'])
-        if review.author != self.request.user:
-            messages.error(self.request, 'You got no permission')
-            return redirect('core:redirect-home')
-        return super().dispatch(request, *args, **kwargs)
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['employee'] = self.object.employee
@@ -131,6 +121,10 @@ class DeleteReviewView(DeleteView):
         kwargs = super().get_form_kwargs()
         kwargs['instance'] = self.object
         return kwargs
+
+    def test_func(self):
+        return (self.get_object().author == self.request.user
+                or self.request.user.has_perm('reviews.can_edit_reviews'))
 
 # def delete_review(request, review_id):
 #     user = request.user
