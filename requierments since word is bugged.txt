@@ -123,6 +123,7 @@ Clone the repository:
 ```powershell
 git clone https://github.com/krasi556/DjangoAdvancedExam.git
 cd DjangoAdvancedExam
+Copy-Item .env.example .env
 ```
 
 Create and activate a virtual environment:
@@ -148,15 +149,25 @@ python manage.py runserver
 ```
 Then open http://127.0.0.1:8000/ in your browser.
 
+
+
 ## Running the Celery worker locally
 
-Celery runs separately from the Django development server. To process asynchronous email tasks, configure a reachable Redis broker and result backend, then start the worker in a separate terminal:
+Asynchronous email processing is disabled by default for local development (`EMAIL_TASKS_ENABLED=False`). The main application can run without Redis.
+
+To test asynchronous email tasks locally:
+
+1. Install and start a Redis server separately otherwise skip this step.
+2. Set `EMAIL_TASKS_ENABLED=True` in your `.env` file.
+3. Configure a reachable Redis broker and result backend.
+4. Start the Celery worker in a separate terminal:
 
 ```powershell
 celery -A Job_application_exam worker --loglevel=INFO --queues=emails --pool=solo --concurrency=1
 ```
-Use a separate local Redis instance and broker configuration for development. Do not point a local worker to the same production Redis queue used by the Render deployment, as it may consume production tasks.
-The worker requires a working Redis connection. Email delivery also requires valid Mailjet credentials and a configured sender address.
+
+The worker requires a running Redis server. Actual email delivery also requires valid Mailjet credentials and a configured sender address.
+
 
 ## Running tests
 
