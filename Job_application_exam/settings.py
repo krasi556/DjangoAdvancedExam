@@ -180,6 +180,8 @@ MAILJET_SECRET_KEY = os.environ.get('MAILJET_SECRET_KEY')
 CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
 
+EMAIL_TASKS_ENABLED = os.getenv('EMAIL_TASKS_ENABLED', 'False').strip().lower() == 'true'
+
 CELERY_TASK_QUEUES = (
     Queue('emails'),
 )
