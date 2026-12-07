@@ -1,14 +1,20 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from unittest.mock import patch
 
 from employees.models import Employee
+
 
 UserModel = get_user_model()
 
 
 class EmployeesTests(TestCase):
     def setUp(self):
+        self.email_patcher = patch('accounts.signals.send_email.delay')
+        self.email_patcher.start()
+        self.addCleanup(self.email_patcher.stop)
+
         self.user = UserModel.objects.create_user(
             username='test',
             email='test@test.com',

@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
@@ -10,6 +11,10 @@ UserModel = get_user_model()
 
 class TestReviews(TestCase):
     def setUp(self):
+        self.email_patcher = patch('accounts.signals.send_email.delay')
+        self.email_patcher.start()
+        self.addCleanup(self.email_patcher.stop)
+
         self.random_employee_data = {
             'first_name': 'employeetest',
             'last_name': 'testemployee',
@@ -23,7 +28,6 @@ class TestReviews(TestCase):
             'email': 'test@test.com',
             'password': 'usertest123',
         }
-
     def test_scam_message_after_review(self):
         user = UserModel.objects.create_user(**self.user_data)
         employee = Employee.objects.create(**self.random_employee_data)

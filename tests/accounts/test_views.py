@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from django.test import TestCase
 
 from django.contrib.auth import get_user_model
@@ -10,9 +11,17 @@ from reviews.models import Review
 
 UserModel = get_user_model()
 
+"""
+DATA WAS MOCKED IN ALL TESTS   OTHERWISE WAS SENDING EMAI;LS 
+"""
+
 
 class AccountsTests(TestCase):
     def setUp(self):
+        self.email_patcher = patch('accounts.signals.send_email.delay')
+        self.email_patcher.start()
+        self.addCleanup(self.email_patcher.stop)
+
         self.register_url = reverse('accounts:register')
 
         self.form_data = {
