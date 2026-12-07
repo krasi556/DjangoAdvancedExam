@@ -2,8 +2,23 @@ from celery import shared_task
 from django.conf import settings
 from mailjet_rest import Client
 
+
+
 @shared_task
 def send_email(instance_email):
+    """
+
+    THIS IS A CELERY TASK FOR THE EMAIL SEND IMPLEMENATION.
+    CHECKING IF THE KEYS ARE PROVIDED OTHERWISE  RUNTIME ERROR.
+    IF NO EMAIL COMPANY EMAIL IS PROVIDED , RUNTIME ERROR AGAIN.
+    BOTH ARE DEPENDANT ON .ENV FOR INFORMATION.
+    THEN CREATE THE DATA THAT'S GOING TO BE SEND, USING DICT.
+    THE CLIENT USES THE API KEY AND SECRET KEY TO AUTHENTICATE THE HTTP REQUEST  SENT TO MAILJET.
+    MAILJET.SEND.CREATE() SENDS  THE REQUEST USING THE DATA AND GETS HTTP RESPONSE BACK FROM MAILJET.
+    THEN CHECK FOR ERRORS AND RETURNS THE RESPONSE DATA.
+
+    """
+
     if not settings.MAILJET_API_KEY or not settings.MAILJET_SECRET_KEY:
         raise RuntimeError('Mailjet API credentials are missing.')
     if not settings.COMPANY_EMAIL:
@@ -42,6 +57,3 @@ def send_email(instance_email):
         )
 
     return response_data
-@shared_task
-def celery_health_check():
-    return 'Celery worker processed the task successfully.'

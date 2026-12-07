@@ -1,13 +1,10 @@
-from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.paginator import Paginator
 from django.db.models import Avg
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 from django.views.generic import ListView, CreateView, TemplateView, UpdateView, DeleteView
-from rest_framework.exceptions import PermissionDenied
 from rest_framework.reverse import reverse_lazy
 
 from employees.models import Employee
@@ -69,20 +66,6 @@ class CurrentEmployeeReviews(TemplateView):
         context['employee'] = employee
         return context
 
-
-# def change_employee_permission(permission):
-#     def decorator(edit_review):
-#         def wrapp(request, review_id):
-#             if not request.user.has_perm(permission):
-#                 messages.error(request, 'You got no permission')
-#                 return redirect('core:redirect-home')
-#             return edit_review(request, review_id)
-#
-#         return wrapp
-#
-#     return decorator
-
-
 class EditReviewView(UserPassesTestMixin, UpdateView):
     model = Review
     form_class = EditReview
@@ -125,23 +108,3 @@ class DeleteReviewView(UserPassesTestMixin, DeleteView):
     def test_func(self):
         return (self.get_object().author == self.request.user
                 or self.request.user.has_perm('reviews.can_edit_reviews'))
-
-# def delete_review(request, review_id):
-#     user = request.user
-#     review_author = Review.objects.get(pk=review_id)
-#     if not user == review_author.author:
-#         messages.error(request, 'You got no permission')
-#         return redirect('core:redirect-home')
-#
-#     review = get_object_or_404(Review, id=review_id)
-#     form = DeleteReview(request.POST or None, instance=review)
-#
-#     if request.method == 'POST' and form.is_valid():
-#         review.delete()
-#         return redirect('reviews:current-employee-reviews', review.employee_id)
-#     context = {
-#         'form': form,
-#         'review': review,
-#         'employee': review.employee,
-#     }
-#     return render(request, 'reviews/delete-review.html', context)

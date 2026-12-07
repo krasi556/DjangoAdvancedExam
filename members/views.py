@@ -1,4 +1,3 @@
-from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import CreateView
@@ -19,7 +18,7 @@ from members.serializers import EmployeeWriteSerialize
 class EmployeeViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, EmployeeTierAccess]
     queryset = Employee.objects.all()
-    serializer_class = EmployeeWriteSerialize  # THIS WILL BE CHANGED  WITH EmployeeWriteSerialize IF I GOT TIME LEFT !!!!!!
+    serializer_class = EmployeeWriteSerialize
 
 
 class EndorsementDonateView(LoginRequiredMixin, CreateView):

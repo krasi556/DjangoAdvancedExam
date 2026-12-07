@@ -28,7 +28,4 @@ urlpatterns = [
         path('delete/',views.DeleteSkillsView.as_view(),name='delete-skill')
     ])),
 
-    #path('employees-data/', views.ViewEmployees.as_view(), name='employees-data'),
-    #path('employee-data-<int:employee_id>/',views.ViewEmployee.as_view(), name ='employee-data'),
-
 ]

@@ -67,13 +67,3 @@ class Profile(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     rating = models.PositiveIntegerField(default=0)
-
-# class NewUser(AbstractBaseUser, PermissionsMixin):
-#
-#     USERNAME_FIELD = 'email'
-#
-#     email = models.EmailField(
-#         unique=True,
-#     )
-#
-#     objects = NewUserManager()
