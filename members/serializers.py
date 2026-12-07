@@ -11,7 +11,7 @@ class RegisterVip(serializers.ModelSerializer):
 
 
 class EmployeeWriteSerialize(serializers.ModelSerializer):
-    photo = serializers.SerializerMethodField()
+    photo = serializers.ImageField(required=False)
 
     def get_photo(self, obj):
         if obj.photo:

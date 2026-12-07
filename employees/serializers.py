@@ -10,7 +10,7 @@ UserModel = get_user_model()
 
 class EmployeeSerializer(serializers.ModelSerializer):
     user = ProfileSerializer(read_only=True)
-    photo = serializers.SerializerMethodField()
+    photo = serializers.ImageField(read_only=True)
 
     def get_photo(self, obj):
         if obj.photo:

@@ -7,9 +7,15 @@ from employees.models import Employee, Skill
 
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):
-    list_display = ['first_name', 'last_name', 'years_of_experience', 'profession', ]
+    list_display = ['first_name', 'last_name', 'profession', 'years_of_experience', 'hourly_rate', 'is_available']
+    list_filter = ['profession', 'is_available']
+    search_fields = ['first_name', 'last_name', 'bio']
+    readonly_fields = ['current_task']
+    filter_horizontal = ['skills']
 
 
 @admin.register(Skill)
 class SkillAdmin(admin.ModelAdmin):
-    list_display = ['name']
+    list_display = ['name', 'created_at']
+    search_fields = ['name']
+    readonly_fields = ['created_at']
