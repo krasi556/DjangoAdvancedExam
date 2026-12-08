@@ -45,7 +45,7 @@ In other words: a recruitment website, a small workplace satire, and a very conf
 - Access a private members area, that's totally real, once you've reached a high enough tier, with extra management permissions over employees and reviews.
 - Interact with a REST API for employee data, with authentication and permission-based access.
 - Queue an automated welcome email upon registration using Celery and Redis, with Mailjet handling delivery when properly configured.
-
+- View email-processing logs in a superuser-only page, including recipients, success/failure status, error messages and timestamps.
 
 ## Built with
 - Python and Django for application logic, models, forms and views
@@ -63,7 +63,7 @@ In other words: a recruitment website, a small workplace satire, and a very conf
 
 ```
 ├── Job_application_exam/       # Project settings, URLs and Celery configuration
-├── accounts/                   # Custom user, profiles, registration and email tasks
+├── accounts/                   # Custom user, profiles, registration, email tasks and logs
 ├── core/                       # Home, About, Contact and shared validation
 ├── employees/                  # Employee profiles, skills, forms, views and managers
 ├── members/                    # Memberships, endorsements and API functionality
@@ -85,7 +85,8 @@ In other words: a recruitment website, a small workplace satire, and a very conf
 - **`Skill`** — A uniquely named skill that can be added and associated with multiple employees.
 - **`Review`** — Stores an author's review and rating for an employee, together with a creation timestamp.
 - **`User / Profile (accounts)`** — A custom user model extended with a one-to-one profile holding the membership tier and total sponsored amount.
-- **`Endorsement (members)`** — Connects sponsoring users to employees and records sponsorship activity, driving the membership tier system and the permissions it unlocks.
+- **`Endorsement (members)`**  Connects sponsoring users to employees and records sponsorship activity, driving the membership tier system and the permissions it unlocks.
+- **`EmailLog (accounts)`**  Records the result of each executed email task, including the recipient, whether Mailjet accepted the message, any error details and the creation timestamp. Email logs are accessible only to superusers.
 
 Three custom Django groups **Super Sponsor**, **Inner Circle** and **No Lifer**  are created automatically through a data migration, each with distinct permissions over reviews and employees.
 
@@ -211,6 +212,7 @@ This allows the web application and Celery worker to run independently within th
 7. Once your tier is high enough, open the Members area to see the extra permissions it grants.
 8. Visit About us for the company's noble mission and Contact us for its very reassuring customer-support promises.
 9. Log in as a superuser and check the Django admin to see the three custom groups and their distinct permissions.
+10. Log in as a superuser and open Email Logs to inspect welcome-email processing results, including successful attempts and Mailjet errors.
 
 ### A friendly disclaimer
 
