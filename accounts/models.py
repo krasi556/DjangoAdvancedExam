@@ -67,3 +67,18 @@ class Profile(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     rating = models.PositiveIntegerField(default=0)
+
+class EmailLog(models.Model):
+    recipient = models.EmailField()
+    sucess = models.BooleanField()
+    error_messages = models.TextField(
+        null=True,
+        blank=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.recipient} - {self.sucess}'

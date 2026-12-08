@@ -1,13 +1,14 @@
 from django.contrib.auth import login
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db.models import Avg, Count
 from django.urls import reverse_lazy
 from django.views.generic import DeleteView, CreateView, ListView, TemplateView, UpdateView
 
 from accounts.forms import RegisterForm, EditProfile
-from accounts.models import Profile
+from accounts.models import Profile, EmailLog
 from reviews.models import Review
+
 
 
 # Create your views here.
@@ -79,3 +80,12 @@ class DeleteUserProfile(LoginRequiredMixin, DeleteView):
 
     def get_object(self, queryset=None):
         return self.request.user
+
+
+class EmailLogsView(LoginRequiredMixin, UserPassesTestMixin, ListView):
+    model = EmailLog
+    template_name = 'account/email-logs.html'
+    context_object_name = 'email_logs'
+
+    def test_func(self):
+        return self.request.user.is_superuser

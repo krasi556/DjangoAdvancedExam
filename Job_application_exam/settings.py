@@ -40,7 +40,7 @@ ADDITIONAL_APPS = [
     'reviews',
     'employees',
     'accounts',
-    'members'
+    'members',
 
 ]
 # Application definition
