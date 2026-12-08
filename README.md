@@ -74,7 +74,6 @@ In other words: a recruitment website, a small workplace satire, and a very conf
 ├── Procfile                    # Web and Celery worker process definitions
 ├── manage.py
 ├── requirements.txt
-├── requirements-postgres.txt
 ├── .env.example
 └── README.md
 ```
