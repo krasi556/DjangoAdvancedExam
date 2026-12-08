@@ -107,8 +107,8 @@ CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_SECRET=
 CLOUDINARY_API_KEY=
 
-CELERY_BROKER_URL=
-CELERY_RESULT_BACKEND=
+CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/0
 
 EMAIL_TASKS_ENABLED=False
 
@@ -156,20 +156,97 @@ Then open http://127.0.0.1:8000/ in your browser.
 
 ## Running the Celery worker locally
 
-Asynchronous email processing is disabled by default for local development (`EMAIL_TASKS_ENABLED=False`). The main application can run without Redis.
+Asynchronous email processing is disabled by default (`EMAIL_TASKS_ENABLED=False`). The Django application can run without Redis or a Celery worker when email tasks are disabled.
 
-To test asynchronous email tasks locally:
+To test asynchronous email processing locally, follow these steps.
 
-1. Install and start a Redis server separately otherwise skip this step.
-2. Set `EMAIL_TASKS_ENABLED=True` in your `.env` file.
-3. Configure a reachable Redis broker and result backend.
-4. Start the Celery worker in a separate terminal:
+### 1. Start Redis
+
+This example uses Docker Desktop to run Redis locally. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+From the project root, create and start a Redis container:
+
+```powershell
+docker run -d --name django-redis -p 6379:6379 redis:8-alpine
+```
+
+This command downloads the Redis image if necessary and creates a container named `django-redis`.
+
+To verify that Redis is running:
+
+```powershell
+docker ps
+docker exec -it django-redis redis-cli ping
+```
+
+The expected response is:
+
+```text
+PONG
+```
+
+### 2. Enable email tasks
+
+Set the following values in your `.env` file:
+
+```env
+EMAIL_TASKS_ENABLED=True
+
+CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/0
+```
+
+The application must be restarted after changing `.env` so Django loads the updated settings.
+
+### 3. Start the Django development server
+
+From the project root, with the virtual environment activated, start it again:
+
+```powershell
+python manage.py runserver
+```
+
+Keep the server running in this terminal.
+
+### 4. Start the Celery worker
+
+Open a second terminal, navigate to the project root and activate the virtual environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Start the worker:
 
 ```powershell
 celery -A Job_application_exam worker --loglevel=INFO --queues=emails --pool=solo --concurrency=1
 ```
 
-The worker requires a running Redis server. Actual email delivery also requires valid Mailjet credentials and a configured sender address.
+The worker listens to the `emails` queue and processes tasks independently of the Django web server.
+
+Keep this terminal open while testing.
+
+### 5. Test email processing
+
+Register a **new user** after Redis, the Django development server and the Celery worker are running.
+
+When `EMAIL_TASKS_ENABLED=True`, the registration signal queues a welcome-email task through Celery.
+
+You can monitor task execution in the Celery terminal.
+
+### 6. Inspect email logs
+
+Log in using a superuser account and open:
+
+```text
+http://127.0.0.1:8000/accounts/email-logs/
+```
+
+The page displays email task results, including the recipient, status, error details, and timestamp. Access is restricted to superusers.
+
+**Note:** If Mailjet credentials are missing, the task will fail with a configuration error. If credentials are invalid or unauthorized, Mailjet will reject the API request with an authentication error. Both failures are recorded in the Email Logs page, allowing you to test Redis, Celery, and error logging without successfully delivering an email.
+
+With valid Mailjet credentials, a successful status means Mailjet accepted the message, it does not guarantee delivery to the recipient's inbox.
 
 
 ## Running tests
